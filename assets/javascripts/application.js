@@ -214,10 +214,10 @@ $(document).ready(function () {
 	var _f = function (x, y, r, y_offset = 0) {
 		context.moveTo(x - r, y - y_offset);
 		context.lineTo(x - r, y + r);
+		context.arc(x - 2 * r, y + r, r, 0, Math.PI / 2);
 		if (font_style == 'classic') {
-			context.arc(x - 2 * r, y + r, r, 0, Math.PI);
-		} else {
-			context.arc(x - 2 * r, y + r, r, 0, Math.PI / 2);
+			curve_r = r / Math.sin(n_angle);
+			context.arc(x - 2 * r, y + 2 * r - curve_r, curve_r, Math.PI / 2, Math.PI / 2 + n_angle);
 		}
 	}
 
