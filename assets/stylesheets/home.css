@@ -1,3 +1,11 @@
+@font-face {
+	font-family: 'Pujangga';
+	src: url('../fonts/Pujangga.ttf') format('truetype');
+	font-weight: 100 900;
+	font-style: normal italic;
+	font-display: swap;
+}
+
 /*HOME*/
 
 .title {
@@ -62,12 +70,48 @@
 	width: 100%;
 }
 
+.pujangga {
+	font-family: 'Pujangga', sans-serif;
+	font-style: normal;
+	font-weight: 400;
+	font-kerning: normal;
+	font-synthesis: none;
+}
+
 .doc-image {
-	max-height: 56px;
+	display: inline-block;
+	min-width: 44px;
+	padding: 0 4px;
+	font-size: 28px;
+	font-weight: 500;
+	line-height: 1.85;
+}
+
+.title .doc-image {
+	font-size: 32px;
+	font-weight: 500;
+	line-height: 1.75;
 }
 
 .doc-text {
-	height: 32px;
+	display: inline-block;
+	padding: 0 3px 0 8px;
+	font-size: 16px;
+	line-height: 1.75;
+	color: #000;
+	white-space: nowrap;
+}
+
+.doc-example {
+	display: inline-block;
+	padding: 4px 0;
+	font-size: 20px;
+	line-height: 1.85;
+	color: #000;
+}
+
+.doc-examples th {
+	padding-right: 14px;
 }
 
 .footnote-number {
@@ -87,8 +131,17 @@
 }
 
 .keyboard-img {
+	display: inline-block;
+	min-width: 32px;
 	height: 40px;
-	padding-left: 2px;
+	line-height: 40px;
+	padding: 0 5px 0 9px;
+	font-size: 21px;
+	font-weight: 500;
+	color: #000;
+	text-align: center;
+	box-sizing: border-box;
+	vertical-align: middle;
 }
 
 .keyboard-label {
