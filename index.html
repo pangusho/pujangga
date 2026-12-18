@@ -2,11 +2,14 @@
 <html>
 
 <head>
+	<meta charset="utf-8">
 	<title>Pujangga Keyboard</title>
 	<link rel="icon" type="image/x-icon" href="./assets/images/cara-favicon.ico">
 	<link rel="stylesheet" href="./assets/stylesheets/bootstrap.css">
 	<link rel="stylesheet" href="./assets/stylesheets/home.css">
 	<script src="./assets/javascripts/jquery-3.7.1.min.js"></script>
+	<script src="./assets/javascripts/transliterate_dict.js"></script>
+	<script src="./assets/javascripts/transliterate.js"></script>
 	<script src="./assets/javascripts/application.js"></script>
 </head>
 
@@ -25,8 +28,11 @@
 		<legend style="display: flex; justify-content: space-between;">
 			<div>Keyboard Input</div>
 			<div>
-				<a target='_blank' id='transliterate_button' class='btn' style="margin-bottom: 8px;">
-					Transliterate (Best Effort)
+				<a id='undo_transliterate_button' class='btn' style="margin-bottom: 8px; margin-right: 4px; display: none;" title="Restore text before transliteration">
+					Undo
+				</a>
+				<a target='_blank' id='transliterate_button' class='btn' style="margin-bottom: 8px;" aria-disabled="false">
+					Transliterate (&beta;)
 				</a>
 			</div>
 		</legend>

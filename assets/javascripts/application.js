@@ -889,119 +889,10 @@ $(document).ready(function () {
 		parse(text);
 	}
 
-	// Do best effort transliteration from Indonesian to Cara key
+	// Best-effort transliteration from Indonesian/Malay to canonical Pujangga keys
+	// (implemented in transliterate.js + transliterate_dict.js).
 	var transliterate = function (indo) {
-		var vowels = ['a', 'e', 'é', 'è', 'i', 'o', 'u'];
-		var consonants = ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'q', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z', "'", "’"];
-
-		indo = indo.toLowerCase();
-		var cara = [];
-
-		for (var i = 0; i < indo.length; i++) {
-			var c = indo[i];
-			var prev = indo[i - 1];
-			var next = indo[i + 1];
-			var next2 = indo[i + 2];
-
-			if (vowels.indexOf(c) != -1) {
-				// insert the vowel carrier if the vowel is not after a consonent
-				if (prev == 'i' || prev == 'é' || prev == 'è') {
-					cara.push('y')
-				} else if (prev == 'u' || prev == 'o') {
-					cara.push('w');
-				} else if (consonants.indexOf(prev) == -1) {
-					cara.push('a');
-				}
-				// insert the vowel if the vowel is not 'a'
-				if (c == 'é' || c == 'è') {
-					cara.push('z');
-				} else if (c != 'a') {
-					cara.push(c);
-				}
-				// 'er' before consonant
-				if (c == 'e' && next == 'r' && consonants.indexOf(next2) != -1) {
-					cara.push('f');
-					i++;
-				}
-				// diphthongs (best guess - at the end of word or before a vowel)
-				if ((c == 'a' || c == 'o') && next == 'i') {
-					if (consonants.indexOf(next2) == -1) {
-						if (vowels.indexOf(next2) == -1) { // exclude 'aia'
-							cara.push('yf');
-						}
-						i++;
-					}
-				}
-				if (c == 'a' && next == 'u') {
-					if (consonants.indexOf(next2) == -1) {
-						if (vowels.indexOf(next2) == -1) { // exclude 'aua'
-							cara.push('wf');
-						}
-						i++;
-					}
-				}
-			} else if (consonants.indexOf(c) != -1) {
-				var push_v = function () {
-					if (prev == null || prev == ' ') {
-						cara.push(','); // placeholder for nasal sign
-					}
-					cara.push('v');
-				}
-
-				if ((c == 'b' || c == 'd' || c == 'g' || c == 'k' || c == 't') && next == 'h') { // bh, dh, gh, kh, th
-					cara.push(c + ';');
-					i++;
-				} else if (c == 'f') { // 'f'
-					cara.push('p;');
-				} else if (c == 'm' && (next == 'b' || next == 'f' || next == 'p' || next == 'v')) { // mb, mf, mp, mv
-					push_v();
-				} else if (c == 'n' && (next == 'c' || next == 'd' || next == 'j' || next == 't' || next == 'z')) { // nc, nd, nj, nt, nz
-					push_v();
-				} else if (c == 'n' && next == 'g') {
-					if (next2 == 'g' || next2 == 'h' || next2 == 'k' || next2 == 'l' || next2 == 'r' || next2 == 's' || next2 == "'" || next2 == "’") {
-						// ngg, ngh, ngk, ngl, ngr, ngs, ng'
-						push_v();
-					} else { // ng
-						cara.push('q');
-					}
-					i++;
-				} else if (c == 'n' && next == 'y') { // ny
-					cara.push('x');
-					i++;
-				} else if (c == 's' && next == 'y') { // sy
-					cara.push('s;');
-					i++;
-				} else if (c == 'q') { // q
-					cara.push('k');
-				} else if (c == 'v') { // v
-					cara.push('p;');
-				} else if (c == 'x') { // x
-					cara.push('kfs');
-				} else if (c == 'z') { // z
-					cara.push('j;');
-				} else if (c == "'" || c == "’") { // glottal stop
-					cara.push('a');
-				} else {
-					cara.push(c);
-				}
-				// insert 'f' if the consonant is not followed by a vowel;
-				if (cara[cara.length - 1] != 'v' && vowels.indexOf(indo[i + 1]) == -1) {
-					cara.push('f');
-				}
-			} else {
-				if (c == '.' || c == ',' || c == '?' || c == '!' || c == ':' || c == ';') {
-					cara.push(' ');
-				}
-				if (c == ';') {
-					cara.push(',');
-				} else if (c != '\\') { // use backslash as digraph separator
-					cara.push(c);
-				}
-			}
-
-		}
-
-		return cara.join("");
+		return window.PujanggaTransliterate(indo);
 	}
 
 	var min_height = 300;
@@ -1062,9 +953,10 @@ $(document).ready(function () {
 		parse_adjust(input_text);
 	});
 
-	// Textarea input listens to keypress events.
-	$("#key-input").keyup(function () {
+	// Textarea input listens to keypress & input events (covers cut/delete/autofill).
+	$("#key-input").on("keyup input", function () {
 		var input_text = $(this).val();
+		syncTransliterateButtons();
 		parse_adjust(input_text);
 	});
 
@@ -1072,6 +964,7 @@ $(document).ready(function () {
 	$("#key-input").bind("paste", function (e) {
 		var _this = $(this);
 		setTimeout(function () {
+			syncTransliterateButtons();
 			parse_adjust(_this.val());
 		});
 	});
@@ -1099,10 +992,46 @@ $(document).ready(function () {
 		}
 	});
 
+	var lastOriginalText = null;
+	var lastTransliteratedText = null;
+
+	var syncTransliterateButtons = function () {
+		var cur = $("#key-input").val();
+		var isSame = lastTransliteratedText !== null && cur.trim() === lastTransliteratedText.trim();
+		$("#transliterate_button")
+			.toggleClass('disabled', isSame)
+			.attr('aria-disabled', isSame ? 'true' : 'false');
+		if (isSame && lastOriginalText !== null) {
+			$("#undo_transliterate_button").show();
+		} else {
+			$("#undo_transliterate_button").hide();
+			lastOriginalText = null;
+			lastTransliteratedText = null;
+		}
+	};
+
 	$("#transliterate_button").click(function () {
-		var transliterated = transliterate($("#key-input").val());
+		if ($(this).hasClass('disabled')) return;
+		var original = $("#key-input").val();
+		if (!original.trim() || (lastTransliteratedText !== null && original.trim() === lastTransliteratedText.trim())) return;
+		var transliterated = transliterate(original);
+		if (transliterated === original) return;
+		lastOriginalText = original;
+		lastTransliteratedText = transliterated;
 		$("#key-input").val(transliterated);
 		parse_adjust(transliterated);
+		syncTransliterateButtons();
+	});
+
+	$("#undo_transliterate_button").click(function () {
+		if (lastOriginalText === null) return;
+		var restored = lastOriginalText;
+		lastOriginalText = null;
+		lastTransliteratedText = null;
+		$("#key-input").val(restored);
+		parse_adjust(restored);
+		syncTransliterateButtons();
+		$("#key-input").focus();
 	});
 
 	$(".keyboard-btn").click(function () {
@@ -1112,6 +1041,7 @@ $(document).ready(function () {
 		var c = $(this).data('value');
 		var new_text = old_text.slice(0, old_start) + c + old_text.slice(old_end);
 		$("#key-input").val(new_text);
+		syncTransliterateButtons();
 		parse_adjust(new_text);
 		$("#key-input").focus();
 		$("#key-input").prop('selectionStart', old_start + 1);
