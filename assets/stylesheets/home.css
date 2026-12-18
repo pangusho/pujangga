@@ -185,7 +185,7 @@
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-bottom: 8px;
+	margin-bottom: 10px;
 }
 
 .font-card-header h4 {
@@ -199,10 +199,30 @@
 	font-weight: normal;
 }
 
+.font-sample-row {
+	display: flex;
+	align-items: baseline;
+	margin: 2px 0;
+}
+
+.font-sample-label {
+	flex: 0 0 56px;
+	font-size: 12px;
+	color: #777;
+}
+
 .font-sample-text {
-	display: block;
+	flex: 1 1 auto;
 	padding-left: 2px;
-	font-size: 22px;
+	font-size: 21px;
 	line-height: 1.85;
 	color: #000;
+}
+
+.font-sample-italic {
+	font-style: italic;
+}
+
+.font-sample-bold {
+	font-weight: 700;
 }
