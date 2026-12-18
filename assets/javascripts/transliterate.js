@@ -701,7 +701,7 @@
 
 			if (kind === 'bpt') {
 				if (VOWELS.has(rest[0])) {
-					// Check the single-prefix form isn't a true root in bptV (e.g. beras, perempuan, terang).
+					// Check the single-prefix form isn't a true root in bptV (e.g. beras, beruang, terang).
 					var singleForm = (p === 'ber' || p === 'per' || p === 'ter') ? plain : plain.slice(p.length - 3);
 					var singleBase = stripKnownSuffix(singleForm, hasManualAccent, dict, childNom);
 					// Check if `rest` starts with a vowel and `singleForm` (without its outer suffix)
