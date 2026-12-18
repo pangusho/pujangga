@@ -126,6 +126,29 @@
 	color: #000;
 }
 
+.doc-script-javanese,
+.doc-script-balinese,
+.doc-script-sundanese {
+	display: inline-block;
+	padding: 4px 0;
+	font-size: 18px;
+	line-height: 2.2;
+	color: #000;
+}
+
+.doc-script-javanese {
+	font-family: 'Noto Sans Javanese', 'Javanese Text', sans-serif;
+}
+
+.doc-script-balinese {
+	font-family: 'Noto Sans Balinese', sans-serif;
+}
+
+.doc-script-sundanese {
+	font-family: 'Noto Sans Sundanese', sans-serif;
+	line-height: 1.9;
+}
+
 .doc-examples th {
 	padding-right: 14px;
 }
