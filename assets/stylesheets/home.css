@@ -153,6 +153,45 @@
 	padding-right: 14px;
 }
 
+.doc-stems {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: flex-start;
+}
+
+.doc-stem-group {
+	flex: 0 0 auto;
+	max-width: none;
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+
+.doc-stem-group th {
+	width: 65px;
+	box-sizing: border-box;
+	white-space: nowrap;
+}
+
+.doc-stem-group td {
+	width: 54px;
+	box-sizing: border-box;
+}
+
+.doc-stem-group-wrap th {
+	display: none;
+}
+
+@media (max-width: 1240px) {
+	.doc-stems {
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.doc-stem-group-wrap th {
+		display: table-cell;
+	}
+}
+
 .footnote-number {
 	vertical-align: top;
 	padding-right: 8px;
